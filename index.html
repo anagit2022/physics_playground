@@ -5,51 +5,45 @@
 
     <meta charset="utf-8">
 
+    <title>Motion Workspace</title>
+
     <script src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/p5.js"></script>
 
-    <style>
-
-        body{
-            font-family:Arial;
-            margin:30px;
-        }
-
-        button{
-            font-size:16px;
-            padding:10px 20px;
-        }
-
-        #console{
-
-            margin-top:20px;
-
-            border:1px solid #ccc;
-
-            height:300px;
-
-            overflow-y:auto;
-
-            padding:10px;
-
-            font-family:monospace;
-
-            white-space:pre-wrap;
-
-        }
-
-    </style>
+    <link rel="stylesheet" href="style.css">
 
 </head>
 
 <body>
 
-<h1>Motion Workspace</h1>
+    <h1>Motion Workspace</h1>
 
-<div id="buttons"></div>
+    <!-- Connect Button -->
+    <div id="buttons"></div>
 
-<div id="console"></div>
+    <hr>
 
-<script src="sketch.js"></script>
+    <!-- Send One Command -->
+
+    <h2>Send G-code</h2>
+
+    <input
+        id="gcodeInput"
+        type="text"
+        placeholder="Example: G28">
+
+    <button id="sendButton">
+        Send
+    </button>
+
+    <hr>
+
+    <!-- Conversation -->
+
+    <h2>Conversation</h2>
+
+    <div id="console"></div>
+
+    <script src="sketch.js"></script>
 
 </body>
 
