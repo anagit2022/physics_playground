@@ -1,72 +1,99 @@
+// =====================================================
+// Motion Workspace
+// Step 1 - Connect, Send and Receive
+// =====================================================
+
+// ----------------------------
+// Variables
+// ----------------------------
+
 let connectButton;
+let sendButton;
 
 let consoleDiv;
 
 let port;
-
 let writer;
-
 let reader;
+
+let decoder = new TextDecoder();
+
+// ----------------------------
+// Setup
+// ----------------------------
 
 function setup(){
 
     noCanvas();
 
-    // Create Connect button
-
+    // Connect button
     connectButton = createButton("Connect Printer");
-
     connectButton.parent("buttons");
-
     connectButton.mousePressed(connectPrinter);
 
-    // Console
+    // Send button
+    sendButton = select("#sendButton");
+    sendButton.mousePressed(sendInputGcode);
 
+    // Conversation window
     consoleDiv = select("#console");
 
 }
 
-// ------------------------------------
-// Connect to printer
-// ------------------------------------
+// =====================================================
+// Connect to Printer
+// =====================================================
 
 async function connectPrinter(){
 
-    // Ask user which serial device to connect to
+    try{
 
-    port = await navigator.serial.requestPort();
+        // Ask user to choose printer
+        port = await navigator.serial.requestPort();
 
-    // Open serial port
+        // Open serial connection
+        await port.open({
 
-    await port.open({
+            baudRate:115200
 
-        baudRate:115200
+        });
 
-    });
+        // Create writer
+        writer = port.writable.getWriter();
 
-    // Create writer
+        // Create reader
+        reader = port.readable.getReader();
 
-    writer = port.writable.getWriter();
+        addMessage("Connected to printer.");
 
-    // Create reader
+        // Start listening
+        readPrinter();
 
-    reader = port.readable.getReader();
+    }
 
-    console.log("Connected!");
+    catch(error){
 
-    readPrinter();
+        console.error(error);
 
-    // Test command
+        addMessage("Connection failed.");
 
-    //await sendGcode("G28");
+    }
 
 }
 
-// ------------------------------------
-// Send one line of G-code
-// ------------------------------------
+// =====================================================
+// Send one G-code command
+// =====================================================
 
 async function sendGcode(command){
+
+    if(!writer){
+
+        addMessage("Printer not connected.");
+
+        return;
+
+    }
 
     const encoder = new TextEncoder();
 
@@ -76,13 +103,37 @@ async function sendGcode(command){
 
     );
 
-    console.log(command);
+    addMessage(">> " + command);
 
 }
 
-// ------------------------------------
-// Read data from printer
-// ------------------------------------
+// =====================================================
+// Send from input box
+// =====================================================
+
+async function sendInputGcode(){
+
+    let input = select("#gcodeInput");
+
+    let command = input.value().trim();
+
+    if(command == "") return;
+
+    await sendGcode(command);
+
+    // Clear input
+
+    input.value("");
+
+    // Cursor back in box
+
+    input.elt.focus();
+
+}
+
+// =====================================================
+// Read printer messages
+// =====================================================
 
 async function readPrinter(){
 
@@ -90,8 +141,44 @@ async function readPrinter(){
 
         const {value, done} = await reader.read();
 
-        console.log(value);
+        if(done){
+
+            addMessage("Reader closed.");
+
+            break;
+
+        }
+
+        let message = decoder.decode(value);
+
+        if(message.trim() != ""){
+
+            addMessage("<< " + message);
+
+        }
 
     }
+
+}
+
+// =====================================================
+// Add text to conversation
+// =====================================================
+
+function addMessage(text){
+
+    consoleDiv.html(
+
+        consoleDiv.html() +
+
+        text +
+
+        "<br>"
+
+    );
+
+    // Scroll to bottom
+
+    consoleDiv.elt.scrollTop = consoleDiv.elt.scrollHeight;
 
 }
