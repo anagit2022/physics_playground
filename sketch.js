@@ -88,6 +88,10 @@ async function sendGcode(command){
 
 async function readPrinter(){
 
-    // Empty for now
+    while(true){
+
+        const {value, done} = await reader.read();
+
+    }
 
 }
