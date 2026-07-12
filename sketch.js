@@ -54,8 +54,6 @@ async function connectPrinter(){
 
     console.log("Connected!");
 
-    // We will make this function later
-
     readPrinter();
 
     // Test command
@@ -91,6 +89,8 @@ async function readPrinter(){
     while(true){
 
         const {value, done} = await reader.read();
+
+        console.log(value);
 
     }
 
